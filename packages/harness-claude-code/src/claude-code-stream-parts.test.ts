@@ -720,6 +720,27 @@ describe('createClaudeCodeStreamPartTranslator', () => {
     ]);
   });
 
+  test('emits raw stream parts for rate_limit_event messages', () => {
+    const translator = createTranslator();
+    const rateLimitEvent: SDKMessage = {
+      type: 'rate_limit_event',
+      rate_limit_info: {
+        status: 'rejected',
+        resetsAt: 1798300800,
+        rateLimitType: 'five_hour',
+      },
+      uuid: '00000000-0000-4000-8000-000000000001',
+      session_id: 'session-1',
+    };
+
+    expect(translator.translate(rateLimitEvent)).toEqual([
+      {
+        type: 'raw',
+        rawValue: rateLimitEvent,
+      },
+    ]);
+  });
+
   test('forwards subagent messages as raw stream parts when forwardSubagentText is true', () => {
     const translator = createClaudeCodeStreamPartTranslator({
       toToolName: name => name,
